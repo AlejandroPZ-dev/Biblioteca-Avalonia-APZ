@@ -1,0 +1,117 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dgrid="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.DataGrid"
+        x:Class="Biblioteca.Views.MainWindow"
+        Title="Biblioteca" Width="1050" Height="700"
+        WindowStartupLocation="CenterScreen">
+
+  <DockPanel>
+
+    <!-- Barra superior -->
+    <Border DockPanel.Dock="Top" Background="#1E293B" Padding="12,8">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0" Text="📚 Biblioteca" FontSize="20"
+                   FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button x:Name="BtnExportarCsv" Content="⬆ Exportar CSV" Click="ExportarCsv_Click"
+                  Background="#3B82F6" Foreground="White" Padding="10,6"/>
+          <Button x:Name="BtnImportarCsv" Content="⬇ Importar CSV" Click="ImportarCsv_Click"
+                  Background="#6366F1" Foreground="White" Padding="10,6"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Barra de estado -->
+    <Border DockPanel.Dock="Bottom" Background="#F1F5F9" Padding="12,6"
+            BorderBrush="#E2E8F0" BorderThickness="0,1,0,0">
+      <TextBlock x:Name="TxtEstado" Text="Listo." Foreground="#64748B"/>
+    </Border>
+
+    <Grid ColumnDefinitions="*,320">
+
+      <!-- Panel izquierdo -->
+      <DockPanel Grid.Column="0" Margin="12">
+
+        <!-- Filtros -->
+        <Border DockPanel.Dock="Top" Background="#F8FAFC" Padding="8"
+                CornerRadius="8" Margin="0,0,0,8"
+                BorderBrush="#E2E8F0" BorderThickness="1">
+          <Grid ColumnDefinitions="*,140,120">
+            <TextBox Grid.Column="0" x:Name="TxtBuscar" Watermark="🔍 Buscar por título..."
+                     TextChanged="Buscar_Changed" Margin="0,0,8,0"/>
+            <ComboBox Grid.Column="1" x:Name="CmbTipo" SelectedIndex="0"
+                      SelectionChanged="Tipo_Changed" Margin="0,0,8,0">
+              <ComboBoxItem>Todos</ComboBoxItem>
+              <ComboBoxItem>Libro</ComboBoxItem>
+              <ComboBoxItem>Audiolibro</ComboBoxItem>
+            </ComboBox>
+            <Button Grid.Column="2" Content="Limpiar" Click="Limpiar_Click"
+                    Background="#E2E8F0" Padding="8,6"/>
+          </Grid>
+        </Border>
+
+        <!-- Tabla de artículos -->
+        <Border CornerRadius="8" ClipToBounds="True"
+                BorderBrush="#E2E8F0" BorderThickness="1">
+          <dgrid:DataGrid x:Name="GridArticulos"
+                          SelectionMode="Single"
+                          IsReadOnly="True"
+                          GridLinesVisibility="Horizontal"
+                          SelectionChanged="Grid_SelectionChanged"
+                          AutoGenerateColumns="False">
+            <dgrid:DataGrid.Columns>
+              <dgrid:DataGridTextColumn Header="Tipo"        Binding="{Binding Tipo}"           Width="90"/>
+              <dgrid:DataGridTextColumn Header="Título"      Binding="{Binding Titulo}"          Width="*"/>
+              <dgrid:DataGridTextColumn Header="Autor"       Binding="{Binding Autor}"           Width="130"/>
+              <dgrid:DataGridTextColumn Header="Año"         Binding="{Binding Anio}"            Width="60"/>
+              <dgrid:DataGridTextColumn Header="Adquisición" Binding="{Binding FechaAdquisicion, StringFormat='{}{0:dd/MM/yyyy}'}" Width="110"/>
+              <dgrid:DataGridTextColumn Header="⭐ Media"    Binding="{Binding ValoracionMedia, StringFormat='{}{0:F1}'}" Width="80"/>
+            </dgrid:DataGrid.Columns>
+          </dgrid:DataGrid>
+        </Border>
+
+      </DockPanel>
+
+      <!-- Panel derecho -->
+      <Border Grid.Column="1" Background="#F8FAFC"
+              BorderBrush="#E2E8F0" BorderThickness="1,0,0,0"
+              Padding="12">
+        <StackPanel Spacing="8">
+
+          <TextBlock Text="Acciones" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,4"/>
+
+          <Button x:Name="BtnNuevoLibro" Content="➕ Nuevo Libro" Click="NuevoLibro_Click"
+                  HorizontalAlignment="Stretch" Background="#22C55E" Foreground="White" Padding="10,8"/>
+          <Button x:Name="BtnNuevoAudio" Content="➕ Nuevo Audiolibro" Click="NuevoAudio_Click"
+                  HorizontalAlignment="Stretch" Background="#22C55E" Foreground="White" Padding="10,8"/>
+          <Button x:Name="BtnEditar" Content="✏ Editar seleccionado" Click="Editar_Click"
+                  HorizontalAlignment="Stretch" Background="#3B82F6" Foreground="White" Padding="10,8"/>
+          <Button x:Name="BtnEliminar" Content="🗑 Eliminar seleccionado" Click="Eliminar_Click"
+                  HorizontalAlignment="Stretch" Background="#EF4444" Foreground="White" Padding="10,8"/>
+
+          <Separator Margin="0,4"/>
+
+          <Button x:Name="BtnValoracion" Content="⭐ Añadir valoración" Click="AnadirValoracion_Click"
+                  HorizontalAlignment="Stretch" Background="#F59E0B" Foreground="White" Padding="10,8"/>
+          <Button x:Name="BtnVerValoraciones" Content="📋 Ver valoraciones" Click="VerValoraciones_Click"
+                  HorizontalAlignment="Stretch" Background="#6366F1" Foreground="White" Padding="10,8"/>
+
+          <Separator Margin="0,4"/>
+
+          <Button x:Name="BtnPrestamo" Content="📖 Prestar / Devolver" Click="Prestamo_Click"
+                  HorizontalAlignment="Stretch" Background="#0EA5E9" Foreground="White" Padding="10,8"/>
+
+          <Separator Margin="0,4"/>
+          <TextBlock Text="Detalle" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,4"/>
+          <Border x:Name="PanelDetalle" Background="White" CornerRadius="8" Padding="10"
+                  BorderBrush="#E2E8F0" BorderThickness="1">
+            <TextBlock x:Name="TxtDetalle" Text="Selecciona un artículo"
+                       TextWrapping="Wrap" Foreground="#64748B" FontSize="12"/>
+          </Border>
+
+        </StackPanel>
+      </Border>
+
+    </Grid>
+  </DockPanel>
+</Window>
